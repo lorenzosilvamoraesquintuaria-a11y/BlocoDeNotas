@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,7 +79,10 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         Text("SUAS IDEIAS", color = Accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                         Text("Minhas notas", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                     }
-                    IconButton(onClick = { darkMode = !darkMode }) {
+                    IconButton(
+                        onClick = { darkMode = !darkMode },
+                        modifier = Modifier.semantics { contentDescription = if (darkMode) "Ativar tema claro" else "Ativar tema escuro" }
+                    ) {
                         Text(if (darkMode) "☀" else "☾", style = MaterialTheme.typography.titleLarge)
                     }
                 }
@@ -88,7 +93,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         Spacer(Modifier.width(10.dp))
                         BasicTextField(
                             value = query, onValueChange = { query = it }, singleLine = true,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).semantics { contentDescription = "Pesquisar notas" },
                             textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                             decorationBox = { inner ->
                                 if (query.isEmpty()) Text("Buscar nas suas notas...", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -195,11 +200,11 @@ private fun NoteEditorDialog(note: Note?, onDismiss: () -> Unit, onSave: (String
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 BasicTextField(value = title, onValueChange = { title = it }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Título da nota" },
                     textStyle = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                     decorationBox = { inner -> if (title.isEmpty()) Text("Título", color = MaterialTheme.colorScheme.onSurfaceVariant); inner() })
                 BasicTextField(value = content, onValueChange = { content = it },
-                    modifier = Modifier.fillMaxWidth().height(180.dp),
+                    modifier = Modifier.fillMaxWidth().height(180.dp).semantics { contentDescription = "Conteúdo da nota" },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                     decorationBox = { inner -> if (content.isEmpty()) Text("Escreva sua nota aqui...", color = MaterialTheme.colorScheme.onSurfaceVariant); inner() })
             }
