@@ -293,7 +293,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
             NoteEditorDialog(
                 note = editing,
                 onDismiss = { showEditor = false },
-                onAutoSave = { note, onSaved -> viewModel.save(note, onSaved) }
+                onAutoSave = { note, onSaved, onError -> viewModel.save(note, onSaved, onError) }
             )
         }
 
@@ -450,7 +450,7 @@ private fun EmptyState(
 private fun NoteEditorDialog(
     note: Note?,
     onDismiss: () -> Unit,
-    onAutoSave: (Note, (Long) -> Unit) -> Unit
+    onAutoSave: (Note, (Long) -> Unit, () -> Unit) -> Unit
 ) {
     var title by remember(note?.id) { mutableStateOf(note?.title.orEmpty()) }
     var content by remember(note?.id) { mutableStateOf(note?.content.orEmpty()) }
@@ -458,6 +458,7 @@ private fun NoteEditorDialog(
     var saved by remember(note?.id) { mutableStateOf(true) }
     var saveInFlight by remember(note?.id) { mutableStateOf(false) }
     var closeAfterSave by remember(note?.id) { mutableStateOf(false) }
+    var saveFailed by remember(note?.id) { mutableStateOf(false) }
 
     fun currentDraft() = Note(
         id = currentId,
@@ -477,12 +478,17 @@ private fun NoteEditorDialog(
         }
         saveInFlight = true
         closeAfterSave = true
-        onAutoSave(currentDraft()) { id ->
+        onAutoSave(currentDraft(), { id ->
             currentId = id
             saved = true
             saveInFlight = false
+            saveFailed = false
             onDismiss()
-        }
+        }, {
+            saveInFlight = false
+            closeAfterSave = false
+            saveFailed = true
+        })
     }
 
     LaunchedEffect(title, content) {
@@ -491,12 +497,17 @@ private fun NoteEditorDialog(
             delay(700)
             if (!saveInFlight && !closeAfterSave) {
                 saveInFlight = true
-                onAutoSave(currentDraft()) { id ->
+                onAutoSave(currentDraft(), { id ->
                     currentId = id
                     saved = true
                     saveInFlight = false
+                    saveFailed = false
                     if (closeAfterSave) onDismiss()
-                }
+                }, {
+                    saveInFlight = false
+                    closeAfterSave = false
+                    saveFailed = true
+                })
             }
         }
     }
@@ -516,7 +527,7 @@ private fun NoteEditorDialog(
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it; saved = false },
+                    onValueChange = { title = it; saved = false; saveFailed = false },
                     modifier = Modifier.fillMaxWidth()
                         .semantics { contentDescription = "Título da nota" },
                     enabled = !saveInFlight,
@@ -526,13 +537,20 @@ private fun NoteEditorDialog(
                 )
                 OutlinedTextField(
                     value = content,
-                    onValueChange = { content = it; saved = false },
+                    onValueChange = { content = it; saved = false; saveFailed = false },
                     modifier = Modifier.fillMaxWidth().height(190.dp)
                         .semantics { contentDescription = "Conteúdo da nota" },
                     enabled = !saveInFlight,
                     placeholder = { Text("Escreva sua nota aqui...") },
                     shape = RoundedCornerShape(14.dp)
                 )
+                if (saveFailed) {
+                    Text(
+                        "Não foi possível salvar. Verifique o armazenamento e tente novamente.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         },
         confirmButton = {
