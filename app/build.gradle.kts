@@ -12,7 +12,7 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "1.1"
-        buildConfigField("String", "LEO_API_URL", "\" \"")
+        buildConfigField("String", "LEO_API_URL", "\"${providers.gradleProperty("LEO_API_URL").orElse(providers.environmentVariable("LEO_API_URL").orElse("")).get()}\"")
     }
     buildFeatures { buildConfig = true }
     buildTypes { release { isMinifyEnabled = false } }
