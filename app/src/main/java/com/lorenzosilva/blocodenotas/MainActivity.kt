@@ -23,8 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -35,6 +33,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,17 +82,17 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) {
     val notes by viewModel.notes.collectAsStateWithLifecycle()
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<Note?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Note?>(null) }
-    var darkMode by remember { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
-    var showWelcome by remember { mutableStateOf(true) }
+    var darkMode by rememberSaveable { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
+    var showWelcome by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         delay(1900)
         showWelcome = false
     }
-    var favoritesOnly by remember { mutableStateOf(false) }
+    var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -272,7 +271,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                             Text(
                                 "${notes.size} ${if (notes.size == 1) "nota guardada" else "notas guardadas"}",
                                 style = MaterialTheme.typography.titleLarge.copy(
-                                    fontFamily = FontFamily.Serif,
+                                    fontFamily = FontFamily.SansSerif,
                                     fontWeight = FontWeight.Bold
                                 ),
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -320,18 +319,28 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                 }
 
                 Spacer(Modifier.height(10.dp))
-                val filtered = notes.filter {
-                    (!favoritesOnly || it.isFavorite) &&
-                        (it.title.contains(query, true) || it.content.contains(query, true))
+                val normalizedQuery = query.trim()
+                val filtered = remember(notes, favoritesOnly, normalizedQuery) {
+                    notes.filter { note ->
+                        (!favoritesOnly || note.isFavorite) &&
+                            (normalizedQuery.isBlank() ||
+                                note.title.contains(normalizedQuery, ignoreCase = true) ||
+                                note.content.contains(normalizedQuery, ignoreCase = true))
+                    }
                 }
 
                 if (filtered.isEmpty()) {
-                    EmptyState(query.isNotBlank(), favoritesOnly, notes.isEmpty())
+                    Box(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        EmptyState(normalizedQuery.isNotBlank(), favoritesOnly, notes.isEmpty())
+                    }
                 } else {
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(11.dp),
                         contentPadding = PaddingValues(bottom = 100.dp),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.weight(1f).fillMaxWidth()
                     ) {
                         items(filtered, key = { it.id }) { note ->
                             NoteCard(
@@ -389,7 +398,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = Color(0xFFF5F8FF)
+                color = MaterialTheme.colorScheme.background
             ) {
                 Column(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp),
@@ -405,7 +414,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     Spacer(Modifier.height(30.dp))
                     Text(
                         "Bem-vindo(a)!",
-                        color = Color(0xFF17243A),
+                        color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Bold
@@ -414,13 +423,13 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     Spacer(Modifier.height(9.dp))
                     Text(
                         "Suas ideias começam aqui.",
-                        color = Color(0xFF52627A),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Spacer(Modifier.height(28.dp))
                     CircularProgressIndicator(
                         modifier = Modifier.size(25.dp),
-                        color = Color(0xFF2563EB),
+                        color = MaterialTheme.colorScheme.primary,
                         strokeWidth = 2.5.dp
                     )
                     Spacer(Modifier.weight(1f))
