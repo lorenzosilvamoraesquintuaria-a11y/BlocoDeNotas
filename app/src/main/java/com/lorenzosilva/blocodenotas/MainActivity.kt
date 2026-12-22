@@ -341,7 +341,10 @@ private fun NoteCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Row(verticalAlignment = Alignment.Stretch) {
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
                 Modifier.width(5.dp).fillMaxHeight()
                     .background(if (note.isFavorite) Color(0xFFC58A4A) else MaterialTheme.colorScheme.primary)
