@@ -22,11 +22,12 @@ Abra a pasta no Android Studio, aguarde a sincronização do Gradle e execute a 
 
 Com Android SDK e Gradle 8.11.1 instalados:
 ```bash
+gradle :app:connectedDebugAndroidTest
 gradle :app:assembleDebug
 ```
-O APK de debug será gerado em `app/build/outputs/apk/debug/app-debug.apk`.
+O APK de debug é gerado em `app/build/outputs/apk/debug/app-debug.apk`.
 
-> O repositório ainda não inclui Gradle Wrapper. O build deve ser executado pelo Android Studio ou com Gradle 8.11.1 instalado. Nenhum APK foi gerado ou publicado nesta etapa.
+O repositório ainda não inclui Gradle Wrapper. O build local deve ser executado pelo Android Studio ou com Gradle 8.11.1 instalado. No GitHub Actions, o workflow executa os testes instrumentados em um emulador Android API 35, compila o APK e publica o artefato `bloco-de-notas-debug` na execução correspondente.
 
 ## Privacidade
 As notas são armazenadas no banco privado local do aplicativo. A primeira versão não exige conta, não envia notas para servidores e não solicita permissões de câmera, microfone ou localização.
