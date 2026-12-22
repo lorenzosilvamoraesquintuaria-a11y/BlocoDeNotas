@@ -2,6 +2,14 @@
 
 Aplicativo Android de anotações rápidas, com foco em simplicidade, acessibilidade e funcionamento offline.
 
+## Direitos autorais
+
+Copyright © 2026 Lzin. Todos os direitos reservados sobre o código-fonte original,
+o design, os materiais visuais originais e a documentação deste projeto, salvo
+quando houver indicação expressa de outro titular. Consulte o arquivo
+[LICENSE](LICENSE). Bibliotecas e componentes de terceiros mantêm suas próprias
+licenças e avisos de direitos autorais.
+
 ## Recursos
 - Criar, editar e excluir notas.
 - Pesquisar por título e conteúdo.
