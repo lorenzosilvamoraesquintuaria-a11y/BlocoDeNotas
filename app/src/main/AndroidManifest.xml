@@ -4,6 +4,8 @@
         android:name=".NotesApplication"
         android:allowBackup="false"
         android:label="Bloco de Notas"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">
