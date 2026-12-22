@@ -55,14 +55,14 @@ import com.lorenzosilva.blocodenotas.data.Note
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val Ink = Color(0xFF242018)
-private val Forest = Color(0xFFFFB800)
-private val Sage = Color(0xFFFFE08A)
-private val Paper = Color(0xFFFFC52E)
-private val MutedInk = Color(0xFF6F675B)
+private val Ink = Color(0xFF17243A)
+private val Forest = Color(0xFF2563EB)
+private val Sage = Color(0xFFE7EFFF)
+private val Paper = Color(0xFFF5F8FF)
+private val MutedInk = Color(0xFF64748B)
 private val WarmWhite = Color(0xFFFFFFFF)
-private val DarkBackground = Color(0xFF191710)
-private val DarkSurface = Color(0xFF29251B)
+private val DarkBackground = Color(0xFF101827)
+private val DarkSurface = Color(0xFF1C293B)
 
 class MainActivity : ComponentActivity() {
     private val viewModel: NotesViewModel by viewModels {
@@ -98,17 +98,17 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
     val scope = rememberCoroutineScope()
 
     val colors = if (darkMode) darkColorScheme(
-        primary = Color(0xFFFFD34E),
-        onPrimary = Color(0xFF302500),
+        primary = Color(0xFF8AB4FF),
+        onPrimary = Color(0xFF102544),
         background = DarkBackground,
         surface = DarkSurface,
-        onSurface = Color(0xFFE8EEE8),
-        onSurfaceVariant = Color(0xFFB1BDB3),
-        secondaryContainer = Color(0xFF403822),
-        onSecondaryContainer = Color(0xFFFFE9A3)
+        onSurface = Color(0xFFEAF1FF),
+        onSurfaceVariant = Color(0xFFB5C3D8),
+        secondaryContainer = Color(0xFF263A56),
+        onSecondaryContainer = Color(0xFFDCE9FF)
     ) else lightColorScheme(
         primary = Forest,
-        onPrimary = Color(0xFF211900),
+        onPrimary = Color(0xFFFFFFFF),
         background = Paper,
         surface = WarmWhite,
         onSurface = Ink,
@@ -389,7 +389,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = Color(0xFFFFC52E)
+                color = Color(0xFFF5F8FF)
             ) {
                 Column(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp),
@@ -405,7 +405,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     Spacer(Modifier.height(30.dp))
                     Text(
                         "Bem-vindo(a)!",
-                        color = Color(0xFF171412),
+                        color = Color(0xFF17243A),
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Bold
@@ -414,7 +414,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     Spacer(Modifier.height(9.dp))
                     Text(
                         "Suas ideias começam aqui.",
-                        color = Color(0xFF393126),
+                        color = Color(0xFF52627A),
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Spacer(Modifier.height(28.dp))
