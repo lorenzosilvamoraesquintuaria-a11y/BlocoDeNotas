@@ -41,3 +41,7 @@ As notas são armazenadas no banco privado local do aplicativo. A primeira vers�
 
 ## Estado
 Implementação inicial. Compilação e testes precisam ser executados em ambiente Android antes de considerar o app validado.
+
+### Logo original
+
+O aplicativo utiliza o arquivo original da logo fornecida pelo proprietário do projeto (`app/src/main/res/drawable-nodpi/logo_original.webp`) no ícone e na tela de boas-vindas.
