@@ -293,18 +293,7 @@ private fun NotesApp(viewModel: NotesViewModel) {
             NoteEditorDialog(
                 note = editing,
                 onDismiss = { showEditor = false },
-                onAutoSave = { note, onSaved -> viewModel.save(note, onSaved) },
-                onSave = { title, content ->
-                    if (title.isNotBlank() || content.isNotBlank() || editing != null) {
-                        viewModel.save(
-                            (editing ?: Note(title = "", content = "")).copy(
-                                title = title.trim().ifBlank { "Sem título" },
-                                content = content
-                            )
-                        )
-                    }
-                    showEditor = false
-                }
+                onAutoSave = { note, onSaved -> viewModel.save(note, onSaved) }
             )
         }
 
@@ -461,36 +450,59 @@ private fun EmptyState(
 private fun NoteEditorDialog(
     note: Note?,
     onDismiss: () -> Unit,
-    onAutoSave: (Note, (Long) -> Unit) -> Unit,
-    onSave: (String, String) -> Unit
+    onAutoSave: (Note, (Long) -> Unit) -> Unit
 ) {
     var title by remember(note?.id) { mutableStateOf(note?.title.orEmpty()) }
     var content by remember(note?.id) { mutableStateOf(note?.content.orEmpty()) }
     var currentId by remember(note?.id) { mutableLongStateOf(note?.id ?: 0L) }
     var saved by remember(note?.id) { mutableStateOf(true) }
+    var saveInFlight by remember(note?.id) { mutableStateOf(false) }
+    var closeAfterSave by remember(note?.id) { mutableStateOf(false) }
 
-    LaunchedEffect(title, content, currentId) {
+    fun currentDraft() = Note(
+        id = currentId,
+        title = title.trim().ifBlank { "Sem título" },
+        content = content,
+        isFavorite = note?.isFavorite ?: false
+    )
+
+    fun finishEditing() {
+        if (saveInFlight) {
+            closeAfterSave = true
+            return
+        }
+        if (saved || (title.isBlank() && content.isBlank() && note == null)) {
+            onDismiss()
+            return
+        }
+        saveInFlight = true
+        closeAfterSave = true
+        onAutoSave(currentDraft()) { id ->
+            currentId = id
+            saved = true
+            saveInFlight = false
+            onDismiss()
+        }
+    }
+
+    LaunchedEffect(title, content) {
         if (title.isNotBlank() || content.isNotBlank()) {
             saved = false
             delay(700)
-            val draft = Note(
-                id = currentId,
-                title = title.trim().ifBlank { "Sem título" },
-                content = content,
-                isFavorite = note?.isFavorite ?: false
-            )
-            onAutoSave(draft) { id ->
-                currentId = id
-                saved = true
+            if (!saveInFlight && !closeAfterSave) {
+                saveInFlight = true
+                onAutoSave(currentDraft()) { id ->
+                    currentId = id
+                    saved = true
+                    saveInFlight = false
+                    if (closeAfterSave) onDismiss()
+                }
             }
         }
     }
 
     AlertDialog(
-        onDismissRequest = {
-            onSave(title, content)
-            onDismiss()
-        },
+        onDismissRequest = { finishEditing() },
         title = {
             Text(
                 if (note == null) "Nova nota" else "Editar nota",
@@ -507,6 +519,7 @@ private fun NoteEditorDialog(
                     onValueChange = { title = it; saved = false },
                     modifier = Modifier.fillMaxWidth()
                         .semantics { contentDescription = "Título da nota" },
+                    enabled = !saveInFlight,
                     singleLine = true,
                     label = { Text("Título") },
                     shape = RoundedCornerShape(14.dp)
@@ -516,6 +529,7 @@ private fun NoteEditorDialog(
                     onValueChange = { content = it; saved = false },
                     modifier = Modifier.fillMaxWidth().height(190.dp)
                         .semantics { contentDescription = "Conteúdo da nota" },
+                    enabled = !saveInFlight,
                     placeholder = { Text("Escreva sua nota aqui...") },
                     shape = RoundedCornerShape(14.dp)
                 )
@@ -523,22 +537,23 @@ private fun NoteEditorDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onSave(title, content) },
+                onClick = { finishEditing() },
+                enabled = !closeAfterSave,
                 shape = RoundedCornerShape(12.dp)
             ) { Text("Concluir") }
         },
         dismissButton = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (saved) "Salvo" else "Salvando...",
+                    if (saveInFlight) "Salvando..." else if (saved) "Salvo" else "Não salvo",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.width(8.dp))
-                TextButton(onClick = {
-                    onSave(title, content)
-                    onDismiss()
-                }) { Text("Fechar") }
+                TextButton(
+                    onClick = { finishEditing() },
+                    enabled = !closeAfterSave
+                ) { Text("Fechar") }
             }
         },
         shape = RoundedCornerShape(26.dp)
