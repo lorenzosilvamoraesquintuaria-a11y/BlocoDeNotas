@@ -5,6 +5,12 @@ import android.content.SharedPreferences
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -77,6 +83,11 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
     var showEditor by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Note?>(null) }
     var darkMode by remember { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
+    var showWelcome by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(1900)
+        showWelcome = false
+    }
     var favoritesOnly by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -102,6 +113,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
     )
 
     MaterialTheme(colorScheme = colors) {
+        Box(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -338,6 +350,63 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                 },
                 shape = RoundedCornerShape(24.dp)
             )
+        }
+
+        AnimatedVisibility(
+            visible = showWelcome,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(animationSpec = tween(450)) +
+                scaleIn(initialScale = 0.96f, animationSpec = tween(450)),
+            exit = fadeOut(animationSpec = tween(550))
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = Color(0xFFFFFD24)
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Spacer(Modifier.weight(0.7f))
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_launcher),
+                        contentDescription = "Logo do Bloco de Notas",
+                        modifier = Modifier.size(154.dp)
+                    )
+                    Spacer(Modifier.height(30.dp))
+                    Text(
+                        "Bem-vindo(a)!",
+                        color = Color(0xFF171412),
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    Spacer(Modifier.height(9.dp))
+                    Text(
+                        "Suas ideias começam aqui.",
+                        color = Color(0xFF393126),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(Modifier.height(28.dp))
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(25.dp),
+                        color = Color(0xFF171412),
+                        strokeWidth = 2.5.dp
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        "ANOTE. ORGANIZE. CRIE.",
+                        color = Color(0xFF393126),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 2.sp
+                    )
+                    Spacer(Modifier.height(34.dp))
+                }
+            }
+        }
         }
     }
 }
