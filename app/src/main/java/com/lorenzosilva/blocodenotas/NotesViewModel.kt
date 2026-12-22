@@ -12,6 +12,14 @@ class NotesViewModel(private val repository: NotesRepository) : ViewModel() {
     val notes = repository.observeNotes().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()
     )
-    fun save(note: Note) { viewModelScope.launch { repository.save(note) } }
-    fun delete(note: Note) { viewModelScope.launch { repository.delete(note) } }
+
+    fun save(note: Note, onSaved: (Long) -> Unit = {}) {
+        viewModelScope.launch {
+            onSaved(repository.save(note))
+        }
+    }
+
+    fun delete(note: Note) {
+        viewModelScope.launch { repository.delete(note) }
+    }
 }
