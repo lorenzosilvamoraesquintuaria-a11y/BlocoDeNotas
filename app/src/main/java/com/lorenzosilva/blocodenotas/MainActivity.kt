@@ -114,7 +114,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
         onSurface = Ink,
         onSurfaceVariant = MutedInk,
         secondaryContainer = Sage,
-        onSecondaryContainer = Color(0xFF493900)
+        onSecondaryContainer = Ink
     )
 
     MaterialTheme(
@@ -420,13 +420,13 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     Spacer(Modifier.height(28.dp))
                     CircularProgressIndicator(
                         modifier = Modifier.size(25.dp),
-                        color = Color(0xFF171412),
+                        color = Color(0xFF2563EB),
                         strokeWidth = 2.5.dp
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
                         "ANOTE. ORGANIZE. CRIE.",
-                        color = Color(0xFF393126),
+                        color = Color(0xFF2563EB),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 2.sp
