@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
 private val Ink = Color(0xFF242018)
 private val Forest = Color(0xFFFFB800)
 private val Sage = Color(0xFFFFE08A)
-private val Paper = Color(0xFFFFF8E8)
+private val Paper = Color(0xFFFFC52E)
 private val MutedInk = Color(0xFF6F675B)
 private val WarmWhite = Color(0xFFFFFFFF)
 private val DarkBackground = Color(0xFF191710)
