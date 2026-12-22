@@ -124,15 +124,15 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                 displayLarge = type.displayLarge.copy(fontFamily = FontFamily.SansSerif),
                 displayMedium = type.displayMedium.copy(fontFamily = FontFamily.SansSerif),
                 displaySmall = type.displaySmall.copy(fontFamily = FontFamily.SansSerif),
-                headlineLarge = type.headlineLarge.copy(fontFamily = FontFamily.SansSerif),
-                headlineMedium = type.headlineMedium.copy(fontFamily = FontFamily.SansSerif),
+                headlineLarge = type.headlineLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold),
+                headlineMedium = type.headlineMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 29.sp, lineHeight = 35.sp, fontWeight = FontWeight.Bold),
                 headlineSmall = type.headlineSmall.copy(fontFamily = FontFamily.SansSerif),
-                titleLarge = type.titleLarge.copy(fontFamily = FontFamily.SansSerif),
-                titleMedium = type.titleMedium.copy(fontFamily = FontFamily.SansSerif),
+                titleLarge = type.titleLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.SemiBold),
+                titleMedium = type.titleMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 19.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold),
                 titleSmall = type.titleSmall.copy(fontFamily = FontFamily.SansSerif),
-                bodyLarge = type.bodyLarge.copy(fontFamily = FontFamily.SansSerif, lineHeight = 26.sp),
-                bodyMedium = type.bodyMedium.copy(fontFamily = FontFamily.SansSerif, lineHeight = 23.sp),
-                bodySmall = type.bodySmall.copy(fontFamily = FontFamily.SansSerif, lineHeight = 20.sp),
+                bodyLarge = type.bodyLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 18.sp, lineHeight = 28.sp),
+                bodyMedium = type.bodyMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 16.sp, lineHeight = 24.sp),
+                bodySmall = type.bodySmall.copy(fontFamily = FontFamily.SansSerif, fontSize = 14.sp, lineHeight = 21.sp),
                 labelLarge = type.labelLarge.copy(fontFamily = FontFamily.SansSerif),
                 labelMedium = type.labelMedium.copy(fontFamily = FontFamily.SansSerif),
                 labelSmall = type.labelSmall.copy(fontFamily = FontFamily.SansSerif)
@@ -148,7 +148,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     onClick = { editing = null; showEditor = true },
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(22.dp),
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
                     text = { Text("Nova nota", fontWeight = FontWeight.SemiBold) }
                 )
@@ -157,13 +157,13 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
             Column(
                 Modifier.fillMaxSize()
                     .padding(padding)
-                    .padding(horizontal = 22.dp)
+                    .padding(horizontal = 20.dp)
             ) {
-                Spacer(Modifier.height(26.dp))
+                Spacer(Modifier.height(30.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "ANOTE. ORGANIZE. CRIE.",
+                            "SEU ESPAÇO DE CRIAÇÃO",
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
@@ -171,7 +171,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                         )
                         Spacer(Modifier.height(5.dp))
                         Text(
-                            "Minhas notas",
+                            "Tudo em um só lugar",
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 fontFamily = FontFamily.SansSerif,
                                 fontWeight = FontWeight.Bold,
@@ -179,7 +179,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                             )
                         )
                         Text(
-                            "Ideias, lembretes e inspirações.",
+                            "Organize pensamentos, planos e lembretes.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -188,7 +188,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                         androidx.compose.foundation.Image(
                             painter = painterResource(id = R.drawable.logo_original),
                             contentDescription = "Logo do Bloco de Notas",
-                            modifier = Modifier.size(58.dp).clip(RoundedCornerShape(17.dp))
+                            modifier = Modifier.size(66.dp).clip(RoundedCornerShape(20.dp))
                         )
                         Spacer(Modifier.width(8.dp))
                         Surface(
@@ -217,9 +217,9 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     }
                 }
 
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(28.dp))
                 Surface(
-                    shape = RoundedCornerShape(17.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 1.dp,
                     modifier = Modifier.fillMaxWidth()
@@ -229,7 +229,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                         onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("Buscar nas suas notas...") },
+                        placeholder = { Text("Buscar por título ou conteúdo", fontSize = 16.sp) },
                         leadingIcon = {
                             Icon(Icons.Default.Search, contentDescription = "Pesquisar")
                         },
@@ -250,19 +250,19 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     )
                 }
 
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(20.dp))
                 Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(26.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        Modifier.padding(horizontal = 18.dp, vertical = 17.dp),
+                        Modifier.padding(horizontal = 21.dp, vertical = 22.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "SEU CANTINHO DE IDEIAS",
+                                "VISÃO GERAL",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 fontWeight = FontWeight.Bold,
@@ -298,7 +298,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                 Spacer(Modifier.height(18.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Suas anotações",
+                        "Notas recentes",
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold
@@ -457,11 +457,11 @@ private fun NoteCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.width(5.dp).fillMaxHeight()
+                Modifier.width(6.dp).fillMaxHeight()
                     .background(if (note.isFavorite) Color(0xFFE85D75) else MaterialTheme.colorScheme.primary)
             )
             Column(
-                Modifier.weight(1f).padding(start = 15.dp, top = 12.dp, bottom = 14.dp, end = 8.dp)
+                Modifier.weight(1f).padding(start = 17.dp, top = 17.dp, bottom = 18.dp, end = 10.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -539,7 +539,7 @@ private fun EmptyState(
             Surface(
                 shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer,
-                modifier = Modifier.size(82.dp)
+                modifier = Modifier.size(92.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
