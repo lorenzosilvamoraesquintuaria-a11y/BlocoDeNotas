@@ -28,6 +28,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -42,14 +44,14 @@ import com.lorenzosilva.blocodenotas.data.Note
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val Ink = Color(0xFF24352D)
-private val Forest = Color(0xFF315C49)
-private val Sage = Color(0xFFE5EEE7)
-private val Paper = Color(0xFFF6F5EF)
-private val MutedInk = Color(0xFF78847B)
-private val WarmWhite = Color(0xFFFFFEFA)
-private val DarkBackground = Color(0xFF151D19)
-private val DarkSurface = Color(0xFF202B24)
+private val Ink = Color(0xFF29231F)
+private val Forest = Color(0xFFD5A900)
+private val Sage = Color(0xFFFFF2B8)
+private val Paper = Color(0xFFFFFBEA)
+private val MutedInk = Color(0xFF82786B)
+private val WarmWhite = Color(0xFFFFFEF8)
+private val DarkBackground = Color(0xFF1D1B16)
+private val DarkSurface = Color(0xFF2A271F)
 
 class MainActivity : ComponentActivity() {
     private val viewModel: NotesViewModel by viewModels {
@@ -80,23 +82,23 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
     val scope = rememberCoroutineScope()
 
     val colors = if (darkMode) darkColorScheme(
-        primary = Color(0xFFA9C9B2),
-        onPrimary = Color(0xFF173324),
+        primary = Color(0xFFFFD54A),
+        onPrimary = Color(0xFF302500),
         background = DarkBackground,
         surface = DarkSurface,
         onSurface = Color(0xFFE8EEE8),
         onSurfaceVariant = Color(0xFFB1BDB3),
-        secondaryContainer = Color(0xFF34483A),
-        onSecondaryContainer = Color(0xFFDCE9DE)
+        secondaryContainer = Color(0xFF403822),
+        onSecondaryContainer = Color(0xFFFFE9A3)
     ) else lightColorScheme(
         primary = Forest,
-        onPrimary = Color.White,
+        onPrimary = Color(0xFF211900),
         background = Paper,
         surface = WarmWhite,
         onSurface = Ink,
         onSurfaceVariant = MutedInk,
         secondaryContainer = Sage,
-        onSecondaryContainer = Forest
+        onSecondaryContainer = Color(0xFF493900)
     )
 
     MaterialTheme(colorScheme = colors) {
@@ -123,7 +125,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "SEU ESPAÇO CRIATIVO",
+                            "ANOTE. ORGANIZE. CRIE.",
                             color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
@@ -144,27 +146,35 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.size(48.dp),
-                        shadowElevation = 1.dp
-                    ) {
-                        IconButton(
-                            onClick = {
-                                darkMode = !darkMode
-                                preferences.edit().putBoolean("dark_mode", darkMode).apply()
-                            },
-                            modifier = Modifier.semantics {
-                                contentDescription =
-                                    if (darkMode) "Ativar tema claro" else "Ativar tema escuro"
-                            }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.Image(
+                            painter = painterResource(id = R.drawable.ic_launcher),
+                            contentDescription = "Logo do Bloco de Notas",
+                            modifier = Modifier.size(58.dp).clip(RoundedCornerShape(17.dp))
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier.size(42.dp),
+                            shadowElevation = 1.dp
                         ) {
-                            Text(
-                                if (darkMode) "☀" else "☾",
-                                color = MaterialTheme.colorScheme.primary,
-                                fontSize = 23.sp
-                            )
+                            IconButton(
+                                onClick = {
+                                    darkMode = !darkMode
+                                    preferences.edit().putBoolean("dark_mode", darkMode).apply()
+                                },
+                                modifier = Modifier.semantics {
+                                    contentDescription =
+                                        if (darkMode) "Ativar tema claro" else "Ativar tema escuro"
+                                }
+                            ) {
+                                Text(
+                                    if (darkMode) "☀" else "☾",
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = 21.sp
+                                )
+                            }
                         }
                     }
                 }
@@ -214,7 +224,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "ORGANIZE SEU DIA",
+                                "SEU CANTINHO DE IDEIAS",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 fontWeight = FontWeight.Bold,
@@ -351,7 +361,7 @@ private fun NoteCard(
         ) {
             Box(
                 Modifier.width(5.dp).fillMaxHeight()
-                    .background(if (note.isFavorite) Color(0xFFC58A4A) else MaterialTheme.colorScheme.primary)
+                    .background(if (note.isFavorite) Color(0xFFD5A900) else MaterialTheme.colorScheme.primary)
             )
             Column(
                 Modifier.weight(1f).padding(start = 15.dp, top = 12.dp, bottom = 14.dp, end = 8.dp)
