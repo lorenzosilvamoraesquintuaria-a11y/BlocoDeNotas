@@ -4,13 +4,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,17 +26,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lorenzosilva.blocodenotas.data.Note
 import kotlinx.coroutines.delay
 
-private val Accent = Color(0xFF6558D3)
-private val SoftAccent = Color(0xFFECEAFF)
+private val Ink = Color(0xFF24352D)
+private val Forest = Color(0xFF315C49)
+private val Sage = Color(0xFFE5EEE7)
+private val Paper = Color(0xFFF6F5EF)
+private val MutedInk = Color(0xFF78847B)
+private val WarmWhite = Color(0xFFFFFEFA)
+private val DarkBackground = Color(0xFF151D19)
+private val DarkSurface = Color(0xFF202B24)
 
 class MainActivity : ComponentActivity() {
     private val viewModel: NotesViewModel by viewModels {
@@ -63,104 +72,178 @@ private fun NotesApp(viewModel: NotesViewModel) {
     var darkMode by remember { mutableStateOf(false) }
     var favoritesOnly by remember { mutableStateOf(false) }
 
-    MaterialTheme(
-        colorScheme = if (darkMode) darkColorScheme(
-            primary = Color(0xFFB8AEFF),
-            background = Color(0xFF11121A),
-            surface = Color(0xFF1B1D29)
-        ) else lightColorScheme(
-            primary = Accent,
-            background = Color(0xFFF8F8FC),
-            surface = Color.White
-        )
-    ) {
+    val colors = if (darkMode) darkColorScheme(
+        primary = Color(0xFFA9C9B2),
+        onPrimary = Color(0xFF173324),
+        background = DarkBackground,
+        surface = DarkSurface,
+        onSurface = Color(0xFFE8EEE8),
+        onSurfaceVariant = Color(0xFFB1BDB3),
+        secondaryContainer = Color(0xFF34483A),
+        onSecondaryContainer = Color(0xFFDCE9DE)
+    ) else lightColorScheme(
+        primary = Forest,
+        onPrimary = Color.White,
+        background = Paper,
+        surface = WarmWhite,
+        onSurface = Ink,
+        onSurfaceVariant = MutedInk,
+        secondaryContainer = Sage,
+        onSecondaryContainer = Forest
+    )
+
+    MaterialTheme(colorScheme = colors) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             floatingActionButton = {
-                FloatingActionButton(
+                ExtendedFloatingActionButton(
                     onClick = { editing = null; showEditor = true },
-                    containerColor = Accent,
-                    contentColor = Color.White
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = "Criar nova nota")
-                }
+                    containerColor = Forest,
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(18.dp),
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text("Nova nota", fontWeight = FontWeight.SemiBold) }
+                )
             }
         ) { padding ->
             Column(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp)
+                Modifier.fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 22.dp)
             ) {
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(26.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "SUAS IDEIAS",
-                            color = Accent,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
+                            "SEU ESPAÇO CRIATIVO",
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp
                         )
+                        Spacer(Modifier.height(5.dp))
                         Text(
                             "Minhas notas",
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.7).sp
+                            )
+                        )
+                        Text(
+                            "Ideias, lembretes e inspirações.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(
-                        onClick = { darkMode = !darkMode },
-                        modifier = Modifier.semantics {
-                            contentDescription =
-                                if (darkMode) "Ativar tema claro" else "Ativar tema escuro"
-                        }
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.size(48.dp),
+                        shadowElevation = 1.dp
                     ) {
-                        Text(if (darkMode) "☀" else "☾", style = MaterialTheme.typography.titleLarge)
+                        IconButton(
+                            onClick = { darkMode = !darkMode },
+                            modifier = Modifier.semantics {
+                                contentDescription =
+                                    if (darkMode) "Ativar tema claro" else "Ativar tema escuro"
+                            }
+                        ) {
+                            Text(
+                                if (darkMode) "☀" else "☾",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 23.sp
+                            )
+                        }
                     }
                 }
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(24.dp))
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(17.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
+                    shadowElevation = 1.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("Buscar nas suas notas...") },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = "Pesquisar")
+                        },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { query = "" }) {
+                                    Icon(Icons.Default.Close, contentDescription = "Limpar busca")
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(17.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedBorderColor = Color.Transparent,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedContainerColor = Color.Transparent
+                        )
+                    )
+                }
+
+                Spacer(Modifier.height(24.dp))
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(22.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
+                        Modifier.padding(horizontal = 18.dp, vertical = 17.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            Icons.Default.Search,
-                            contentDescription = "Pesquisar notas",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        BasicTextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            singleLine = true,
-                            modifier = Modifier.weight(1f)
-                                .semantics { contentDescription = "Pesquisar notas" },
-                            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                color = MaterialTheme.colorScheme.onSurface
-                            ),
-                            decorationBox = { inner ->
-                                if (query.isEmpty()) {
-                                    Text(
-                                        "Buscar nas suas notas...",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                inner()
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "ORGANIZE SEU DIA",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.3.sp
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "${notes.size} ${if (notes.size == 1) "nota guardada" else "notas guardadas"}",
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontFamily = FontFamily.Serif,
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f),
+                            shape = CircleShape,
+                            modifier = Modifier.size(46.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Default.EditNote,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(27.dp)
+                                )
                             }
-                        )
+                        }
                     }
                 }
 
                 Spacer(Modifier.height(18.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "${notes.size} ${if (notes.size == 1) "nota salva" else "notas salvas"}",
+                        "Suas anotações",
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold
+                        )
                     )
                     FilterChip(
                         selected = favoritesOnly,
@@ -170,13 +253,14 @@ private fun NotesApp(viewModel: NotesViewModel) {
                             Icon(
                                 if (favoritesOnly) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(17.dp)
                             )
-                        }
+                        },
+                        shape = RoundedCornerShape(13.dp)
                     )
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
                 val filtered = notes.filter {
                     (!favoritesOnly || it.isFavorite) &&
                         (it.title.contains(query, true) || it.content.contains(query, true))
@@ -186,7 +270,8 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     EmptyState(query.isNotBlank(), favoritesOnly, notes.isEmpty())
                 } else {
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(11.dp),
+                        contentPadding = PaddingValues(bottom = 100.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(filtered, key = { it.id }) { note ->
@@ -199,7 +284,6 @@ private fun NotesApp(viewModel: NotesViewModel) {
                                 onDelete = { pendingDelete = note }
                             )
                         }
-                        item { Spacer(Modifier.height(88.dp)) }
                     }
                 }
             }
@@ -233,11 +317,12 @@ private fun NotesApp(viewModel: NotesViewModel) {
                     TextButton(onClick = {
                         viewModel.delete(note)
                         pendingDelete = null
-                    }) { Text("Excluir") }
+                    }) { Text("Excluir", color = MaterialTheme.colorScheme.error) }
                 },
                 dismissButton = {
                     TextButton(onClick = { pendingDelete = null }) { Text("Cancelar") }
-                }
+                },
+                shape = RoundedCornerShape(24.dp)
             )
         }
     }
@@ -252,45 +337,63 @@ private fun NoteCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    note.title.ifBlank { "Sem título" },
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                IconButton(onClick = onFavorite) {
-                    Icon(
-                        if (note.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = if (note.isFavorite)
-                            "Remover dos favoritos" else "Adicionar aos favoritos",
-                        tint = if (note.isFavorite) Accent
-                            else MaterialTheme.colorScheme.onSurfaceVariant
+        Row(verticalAlignment = Alignment.Stretch) {
+            Box(
+                Modifier.width(5.dp).fillMaxHeight()
+                    .background(if (note.isFavorite) Color(0xFFC58A4A) else MaterialTheme.colorScheme.primary)
+            )
+            Column(
+                Modifier.weight(1f).padding(start = 15.dp, top = 12.dp, bottom = 14.dp, end = 8.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        note.title.ifBlank { "Sem título" },
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    IconButton(onClick = onFavorite, modifier = Modifier.size(38.dp)) {
+                        Icon(
+                            if (note.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = if (note.isFavorite)
+                                "Remover dos favoritos" else "Adicionar aos favoritos",
+                            tint = if (note.isFavorite) Color(0xFFC58A4A)
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(onClick = onDelete, modifier = Modifier.size(38.dp)) {
+                        Icon(
+                            Icons.Default.DeleteOutline,
+                            contentDescription = "Excluir nota",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                if (note.content.isNotBlank()) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        note.content,
+                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } else {
+                    Text(
+                        "Toque para escrever...",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        Icons.Default.DeleteOutline,
-                        contentDescription = "Excluir nota",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-            if (note.content.isNotBlank()) {
-                Text(
-                    note.content,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }
@@ -303,36 +406,45 @@ private fun EmptyState(
     noNotesAtAll: Boolean
 ) {
     val title = when {
-        isSearching -> "Nenhuma nota encontrada"
-        favoritesOnly -> "Nenhuma favorita ainda"
-        else -> "Tudo começa com uma ideia"
+        isSearching -> "Nada encontrado"
+        favoritesOnly -> "Sem favoritas por enquanto"
+        else -> "Suas ideias começam aqui"
     }
     val message = when {
-        isSearching -> "Tente buscar por outro termo."
-        favoritesOnly -> "Marque uma nota com a estrela para encontrá-la aqui."
-        noNotesAtAll -> "Toque no botão + para criar sua primeira nota."
+        isSearching -> "Experimente outro termo de busca."
+        favoritesOnly -> "Marque uma nota com o coração para guardá-la aqui."
+        noNotesAtAll -> "Crie sua primeira nota e deixe suas ideias organizadas."
         else -> "Suas notas aparecerão aqui."
     }
 
-    Box(Modifier.fillMaxWidth().padding(top = 64.dp), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.fillMaxWidth().padding(top = 48.dp),
+        contentAlignment = Alignment.Center
+    ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Surface(
-                shape = CircleShape,
-                color = SoftAccent,
-                modifier = Modifier.size(76.dp)
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.size(82.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         Icons.Default.EditNote,
                         contentDescription = null,
-                        tint = Accent,
-                        modifier = Modifier.size(38.dp)
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(42.dp)
                     )
                 }
             }
-            Spacer(Modifier.height(18.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(19.dp))
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+            Spacer(Modifier.height(7.dp))
             Text(
                 message,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -376,48 +488,41 @@ private fun NoteEditorDialog(
             onSave(title, content)
             onDismiss()
         },
-        title = { Text(if (note == null) "Nova nota" else "Editar nota") },
+        title = {
+            Text(
+                if (note == null) "Nova nota" else "Editar nota",
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                BasicTextField(
+                OutlinedTextField(
                     value = title,
                     onValueChange = { title = it; saved = false },
-                    singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                         .semantics { contentDescription = "Título da nota" },
-                    textStyle = MaterialTheme.typography.titleMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    decorationBox = { inner ->
-                        if (title.isEmpty()) {
-                            Text("Título", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        inner()
-                    }
+                    singleLine = true,
+                    label = { Text("Título") },
+                    shape = RoundedCornerShape(14.dp)
                 )
-                HorizontalDivider()
-                BasicTextField(
+                OutlinedTextField(
                     value = content,
                     onValueChange = { content = it; saved = false },
-                    modifier = Modifier.fillMaxWidth().height(180.dp)
+                    modifier = Modifier.fillMaxWidth().height(190.dp)
                         .semantics { contentDescription = "Conteúdo da nota" },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    decorationBox = { inner ->
-                        if (content.isEmpty()) {
-                            Text(
-                                "Escreva sua nota aqui...",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        inner()
-                    }
+                    placeholder = { Text("Escreva sua nota aqui...") },
+                    shape = RoundedCornerShape(14.dp)
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(title, content) }) { Text("Concluir") }
+            Button(
+                onClick = { onSave(title, content) },
+                shape = RoundedCornerShape(12.dp)
+            ) { Text("Concluir") }
         },
         dismissButton = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -432,6 +537,7 @@ private fun NoteEditorDialog(
                     onDismiss()
                 }) { Text("Fechar") }
             }
-        }
+        },
+        shape = RoundedCornerShape(26.dp)
     )
 }
