@@ -160,7 +160,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.foundation.Image(
-                            painter = painterResource(id = R.drawable.ic_launcher),
+                            painter = painterResource(id = R.drawable.logo_original),
                             contentDescription = "Logo do Bloco de Notas",
                             modifier = Modifier.size(58.dp).clip(RoundedCornerShape(17.dp))
                         )
@@ -361,7 +361,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = Color(0xFFFFFD24)
+                color = Color(0xFFFFD54A)
             ) {
                 Column(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp),
@@ -370,7 +370,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                 ) {
                     Spacer(Modifier.weight(0.7f))
                     Image(
-                        painter = painterResource(id = R.drawable.ic_launcher),
+                        painter = painterResource(id = R.drawable.logo_original),
                         contentDescription = "Logo do Bloco de Notas",
                         modifier = Modifier.size(154.dp)
                     )
