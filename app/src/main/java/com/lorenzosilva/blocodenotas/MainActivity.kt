@@ -527,22 +527,48 @@ private fun NoteEditorDialog(
         }
     }
 
-    AlertDialog(
+    androidx.compose.ui.window.Dialog(
         onDismissRequest = { finishEditing() },
-        title = {
-            Text(
-                if (note == null) "Nova nota" else "Editar nota",
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-        },
-        text = {
+        properties = androidx.compose.ui.window.DialogProperties(
+            usePlatformDefaultWidth = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            shape = RoundedCornerShape(0.dp)
+        ) {
             Column(
-                modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier.fillMaxSize()
+                    .imePadding()
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = { finishEditing() },
+                        enabled = !closeAfterSave
+                    ) {
+                        Icon(Icons.Default.Close, contentDescription = "Fechar editor")
+                    }
+                    Text(
+                        if (note == null) "Nova nota" else "Editar nota",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    Text(
+                        if (saveInFlight) "Salvando..." else if (saved) "Salvo" else "Editando",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Spacer(Modifier.height(18.dp))
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it; saved = false; saveFailed = false },
@@ -550,48 +576,41 @@ private fun NoteEditorDialog(
                         .semantics { contentDescription = "Título da nota" },
                     enabled = !saveInFlight,
                     singleLine = true,
-                    label = { Text("Título") },
+                    placeholder = { Text("Título") },
+                    textStyle = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
                     shape = RoundedCornerShape(14.dp)
                 )
+                Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = content,
                     onValueChange = { content = it; saved = false; saveFailed = false },
-                    modifier = Modifier.fillMaxWidth().height(190.dp)
+                    modifier = Modifier.fillMaxWidth()
+                        .weight(1f)
                         .semantics { contentDescription = "Conteúdo da nota" },
                     enabled = !saveInFlight,
                     placeholder = { Text("Escreva sua nota aqui...") },
                     shape = RoundedCornerShape(14.dp)
                 )
                 if (saveFailed) {
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         "Não foi possível salvar. Verifique o armazenamento e tente novamente.",
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = { finishEditing() },
-                enabled = !closeAfterSave,
-                shape = RoundedCornerShape(12.dp)
-            ) { Text("Concluir") }
-        },
-        dismissButton = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    if (saveInFlight) "Salvando..." else if (saved) "Salvo" else "Não salvo",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.width(8.dp))
-                TextButton(
+                Spacer(Modifier.height(12.dp))
+                Button(
                     onClick = { finishEditing() },
-                    enabled = !closeAfterSave
-                ) { Text("Fechar") }
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    enabled = !closeAfterSave,
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Text(if (saveInFlight) "Salvando..." else "Concluir")
+                }
             }
-        },
-        shape = RoundedCornerShape(26.dp)
-    )
+        }
+    }
 }
