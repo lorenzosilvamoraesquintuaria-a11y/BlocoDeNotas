@@ -9,6 +9,11 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -50,14 +55,14 @@ import com.lorenzosilva.blocodenotas.data.Note
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val Ink = Color(0xFF29231F)
-private val Forest = Color(0xFFD5A900)
-private val Sage = Color(0xFFFFF2B8)
-private val Paper = Color(0xFFFFFBEA)
-private val MutedInk = Color(0xFF82786B)
-private val WarmWhite = Color(0xFFFFFEF8)
-private val DarkBackground = Color(0xFF1D1B16)
-private val DarkSurface = Color(0xFF2A271F)
+private val Ink = Color(0xFF242018)
+private val Forest = Color(0xFFFFB800)
+private val Sage = Color(0xFFFFE08A)
+private val Paper = Color(0xFFFFF8E8)
+private val MutedInk = Color(0xFF6F675B)
+private val WarmWhite = Color(0xFFFFFFFF)
+private val DarkBackground = Color(0xFF191710)
+private val DarkSurface = Color(0xFF29251B)
 
 class MainActivity : ComponentActivity() {
     private val viewModel: NotesViewModel by viewModels {
@@ -93,7 +98,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
     val scope = rememberCoroutineScope()
 
     val colors = if (darkMode) darkColorScheme(
-        primary = Color(0xFFFFD54A),
+        primary = Color(0xFFFFD34E),
         onPrimary = Color(0xFF302500),
         background = DarkBackground,
         surface = DarkSurface,
@@ -112,7 +117,28 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
         onSecondaryContainer = Color(0xFF493900)
     )
 
-    MaterialTheme(colorScheme = colors) {
+    MaterialTheme(
+        colorScheme = colors,
+        typography = Typography().let { type ->
+            type.copy(
+                displayLarge = type.displayLarge.copy(fontFamily = FontFamily.SansSerif),
+                displayMedium = type.displayMedium.copy(fontFamily = FontFamily.SansSerif),
+                displaySmall = type.displaySmall.copy(fontFamily = FontFamily.SansSerif),
+                headlineLarge = type.headlineLarge.copy(fontFamily = FontFamily.SansSerif),
+                headlineMedium = type.headlineMedium.copy(fontFamily = FontFamily.SansSerif),
+                headlineSmall = type.headlineSmall.copy(fontFamily = FontFamily.SansSerif),
+                titleLarge = type.titleLarge.copy(fontFamily = FontFamily.SansSerif),
+                titleMedium = type.titleMedium.copy(fontFamily = FontFamily.SansSerif),
+                titleSmall = type.titleSmall.copy(fontFamily = FontFamily.SansSerif),
+                bodyLarge = type.bodyLarge.copy(fontFamily = FontFamily.SansSerif, lineHeight = 26.sp),
+                bodyMedium = type.bodyMedium.copy(fontFamily = FontFamily.SansSerif, lineHeight = 23.sp),
+                bodySmall = type.bodySmall.copy(fontFamily = FontFamily.SansSerif, lineHeight = 20.sp),
+                labelLarge = type.labelLarge.copy(fontFamily = FontFamily.SansSerif),
+                labelMedium = type.labelMedium.copy(fontFamily = FontFamily.SansSerif),
+                labelSmall = type.labelSmall.copy(fontFamily = FontFamily.SansSerif)
+            )
+        }
+    ) {
         Box(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
@@ -147,7 +173,7 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
                         Text(
                             "Minhas notas",
                             style = MaterialTheme.typography.headlineLarge.copy(
-                                fontFamily = FontFamily.Serif,
+                                fontFamily = FontFamily.SansSerif,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = (-0.7).sp
                             )
@@ -355,13 +381,15 @@ private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) 
         AnimatedVisibility(
             visible = showWelcome,
             modifier = Modifier.fillMaxSize(),
-            enter = fadeIn(animationSpec = tween(450)) +
-                scaleIn(initialScale = 0.96f, animationSpec = tween(450)),
-            exit = fadeOut(animationSpec = tween(550))
+            enter = fadeIn(animationSpec = tween(700, easing = FastOutSlowInEasing)) +
+                scaleIn(initialScale = 0.985f, animationSpec = spring(dampingRatio = 0.88f, stiffness = 180f)) +
+                slideInVertically(initialOffsetY = { it / 35 }, animationSpec = tween(700, easing = FastOutSlowInEasing)),
+            exit = fadeOut(animationSpec = tween(650, easing = FastOutSlowInEasing)) +
+                slideOutVertically(targetOffsetY = { -it / 45 }, animationSpec = tween(650, easing = FastOutSlowInEasing))
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = Color(0xFFFFD54A)
+                color = Color(0xFFFFC52E)
             ) {
                 Column(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp),
@@ -419,7 +447,7 @@ private fun NoteCard(
     onDelete: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
+        modifier = Modifier.fillMaxWidth().animateContentSize(animationSpec = spring(dampingRatio = 0.82f, stiffness = 260f)).clickable(onClick = onOpen),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -430,7 +458,7 @@ private fun NoteCard(
         ) {
             Box(
                 Modifier.width(5.dp).fillMaxHeight()
-                    .background(if (note.isFavorite) Color(0xFFD5A900) else MaterialTheme.colorScheme.primary)
+                    .background(if (note.isFavorite) Color(0xFFE85D75) else MaterialTheme.colorScheme.primary)
             )
             Column(
                 Modifier.weight(1f).padding(start = 15.dp, top = 12.dp, bottom = 14.dp, end = 8.dp)
@@ -450,7 +478,7 @@ private fun NoteCard(
                             if (note.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             contentDescription = if (note.isFavorite)
                                 "Remover dos favoritos" else "Adicionar aos favoritos",
-                            tint = if (note.isFavorite) Color(0xFFC58A4A)
+                            tint = if (note.isFavorite) Color(0xFFE85D75)
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
