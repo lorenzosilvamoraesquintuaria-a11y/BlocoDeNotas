@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.material3.Typography
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.android.gms.mlkit.codescanner.GmsBarcodeScanning
@@ -49,10 +51,11 @@ import com.google.android.gms.mlkit.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.barcode.common.Barcode
 import android.content.Intent
 
-private val Ink = Color(0xFF172033)
-private val Muted = Color(0xFF687386)
-private val Accent = Color(0xFF3659E3)
-private val Canvas = Color(0xFFF5F7FB)
+private val Ink = Color(0xFF17251F)
+private val Muted = Color(0xFF66766D)
+private val Accent = Color(0xFF174B38)
+private val Canvas = Color(0xFFF4F7F3)
+private val SoftGreen = Color(0xFFE6EFE8)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -100,7 +103,7 @@ private fun QRLeitorScreen() {
             }
     }
 
-    MaterialTheme {
+    MaterialTheme(typography = Typography(defaultFontFamily = FontFamily.SansSerif)) {
         Surface(modifier = Modifier.fillMaxSize(), color = Canvas) {
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
@@ -118,7 +121,7 @@ private fun QRLeitorScreen() {
                 ) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
-                            modifier = Modifier.size(104.dp).background(Color(0xFFEFF2FF), RoundedCornerShape(28.dp)),
+                            modifier = Modifier.size(104.dp).background(SoftGreen, RoundedCornerShape(28.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = Accent, modifier = Modifier.size(54.dp))
