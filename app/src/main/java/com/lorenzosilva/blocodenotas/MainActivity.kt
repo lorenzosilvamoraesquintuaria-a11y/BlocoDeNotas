@@ -578,7 +578,7 @@ private fun NoteEditorDialog(
                     )
                 }
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(22.dp))
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it; saved = false; saveFailed = false },
@@ -586,22 +586,23 @@ private fun NoteEditorDialog(
                         .semantics { contentDescription = "Título da nota" },
                     enabled = !saveInFlight,
                     singleLine = true,
-                    placeholder = { Text("Título") },
+                    placeholder = { Text("Título da nota", style = MaterialTheme.typography.titleLarge) },
                     textStyle = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(16.dp)
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.weight(0.42f))
                 OutlinedTextField(
                     value = content,
                     onValueChange = { content = it; saved = false; saveFailed = false },
                     modifier = Modifier.fillMaxWidth()
-                        .weight(1f)
+                        .weight(1.35f)
                         .semantics { contentDescription = "Conteúdo da nota" },
                     enabled = !saveInFlight,
-                    placeholder = { Text("Escreva sua nota aqui...") },
-                    shape = RoundedCornerShape(14.dp)
+                    placeholder = { Text("Comece a escrever...", style = MaterialTheme.typography.bodyLarge) },
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    shape = RoundedCornerShape(16.dp)
                 )
                 if (saveFailed) {
                     Spacer(Modifier.height(8.dp))
