@@ -1,6 +1,7 @@
 package com.lorenzosilva.blocodenotas
 
 import android.os.Bundle
+import android.content.SharedPreferences
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -11,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -21,6 +24,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,6 +40,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lorenzosilva.blocodenotas.data.Note
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val Ink = Color(0xFF24352D)
 private val Forest = Color(0xFF315C49)
@@ -58,19 +63,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { NotesApp(viewModel) }
+        setContent { NotesApp(viewModel, getSharedPreferences("ui_preferences", MODE_PRIVATE)) }
     }
 }
 
 @Composable
-private fun NotesApp(viewModel: NotesViewModel) {
+private fun NotesApp(viewModel: NotesViewModel, preferences: SharedPreferences) {
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf<Note?>(null) }
     var showEditor by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Note?>(null) }
-    var darkMode by remember { mutableStateOf(false) }
+    var darkMode by remember { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
     var favoritesOnly by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     val colors = if (darkMode) darkColorScheme(
         primary = Color(0xFFA9C9B2),
@@ -95,11 +102,12 @@ private fun NotesApp(viewModel: NotesViewModel) {
     MaterialTheme(colorScheme = colors) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             floatingActionButton = {
                 ExtendedFloatingActionButton(
                     onClick = { editing = null; showEditor = true },
-                    containerColor = Forest,
-                    contentColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                     shape = RoundedCornerShape(18.dp),
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
                     text = { Text("Nova nota", fontWeight = FontWeight.SemiBold) }
@@ -143,7 +151,10 @@ private fun NotesApp(viewModel: NotesViewModel) {
                         shadowElevation = 1.dp
                     ) {
                         IconButton(
-                            onClick = { darkMode = !darkMode },
+                            onClick = {
+                                darkMode = !darkMode
+                                preferences.edit().putBoolean("dark_mode", darkMode).apply()
+                            },
                             modifier = Modifier.semantics {
                                 contentDescription =
                                     if (darkMode) "Ativar tema claro" else "Ativar tema escuro"
@@ -279,7 +290,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                                 note = note,
                                 onOpen = { editing = note; showEditor = true },
                                 onFavorite = {
-                                    viewModel.save(note.copy(isFavorite = !note.isFavorite))
+                                    viewModel.save(note.copy(isFavorite = !note.isFavorite), onError = {
+                                        scope.launch { snackbarHostState.showSnackbar("Não foi possível atualizar a nota.") }
+                                    })
                                 },
                                 onDelete = { pendingDelete = note }
                             )
@@ -304,7 +317,9 @@ private fun NotesApp(viewModel: NotesViewModel) {
                 text = { Text("Esta ação não pode ser desfeita.") },
                 confirmButton = {
                     TextButton(onClick = {
-                        viewModel.delete(note)
+                        viewModel.delete(note, onError = {
+                            scope.launch { snackbarHostState.showSnackbar("Não foi possível excluir a nota.") }
+                        })
                         pendingDelete = null
                     }) { Text("Excluir", color = MaterialTheme.colorScheme.error) }
                 },
@@ -524,7 +539,10 @@ private fun NoteEditorDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(
+                modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it; saved = false; saveFailed = false },
