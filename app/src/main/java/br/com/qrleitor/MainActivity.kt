@@ -226,13 +226,13 @@ private fun CameraScanner(onDetected: (String) -> Unit, onClose: () -> Unit) {
     val executor = remember { Executors.newSingleThreadExecutor() }
     val scanner = remember { BarcodeScanning.getClient() }
     val delivered = remember { AtomicBoolean(false) }
+    val previewView = remember(context) { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
 
     DisposableEffect(lifecycleOwner) {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
         val listener = Runnable {
             runCatching {
                 val cameraProvider = cameraProviderFuture.get()
-                val previewView = PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
                 val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
                 val analysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -253,7 +253,6 @@ private fun CameraScanner(onDetected: (String) -> Unit, onClose: () -> Unit) {
                 }
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
-                currentPreview = previewView
             }
         }
         cameraProviderFuture.addListener(listener, ContextCompat.getMainExecutor(context))
@@ -271,8 +270,7 @@ private fun CameraScanner(onDetected: (String) -> Unit, onClose: () -> Unit) {
             Text("Aponte para o QR Code", color = Color.White, fontWeight = FontWeight.SemiBold)
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val view = currentPreview
-            if (view != null) AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+            AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Posicione o código dentro da área", color = Color.White, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(18.dp))
@@ -283,4 +281,3 @@ private fun CameraScanner(onDetected: (String) -> Unit, onClose: () -> Unit) {
     }
 }
 
-private var currentPreview: PreviewView? = null
