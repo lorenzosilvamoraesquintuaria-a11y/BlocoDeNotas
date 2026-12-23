@@ -226,40 +226,82 @@ private fun CameraScanner(onDetected: (String) -> Unit, onClose: () -> Unit) {
     val executor = remember { Executors.newSingleThreadExecutor() }
     val scanner = remember { BarcodeScanning.getClient() }
     val delivered = remember { AtomicBoolean(false) }
+    val disposed = remember { AtomicBoolean(false) }
     val previewView = remember(context) { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
+    var cameraError by remember { mutableStateOf<String?>(null) }
 
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, context) {
         val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+        var cameraProvider: ProcessCameraProvider? = null
+        var previewUseCase: Preview? = null
+        var analysisUseCase: ImageAnalysis? = null
+
         val listener = Runnable {
-            runCatching {
-                val cameraProvider = cameraProviderFuture.get()
-                val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
+            if (disposed.get()) return@Runnable
+            try {
+                val provider = cameraProviderFuture.get()
+                if (disposed.get()) return@Runnable
+
+                val preview = Preview.Builder().build().also {
+                    it.surfaceProvider = previewView.surfaceProvider
+                }
                 val analysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
+
                 analysis.setAnalyzer(executor) { imageProxy ->
                     val mediaImage = imageProxy.image
-                    if (mediaImage == null || delivered.get()) {
+                    if (mediaImage == null || delivered.get() || disposed.get()) {
                         imageProxy.close()
                     } else {
-                        val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
-                        scanner.process(image)
-                            .addOnSuccessListener { codes ->
-                                val value = codes.firstOrNull { it.format == Barcode.FORMAT_QR_CODE }?.rawValue?.trim()
-                                if (!value.isNullOrEmpty() && delivered.compareAndSet(false, true)) onDetected(value)
-                            }
-                            .addOnCompleteListener { imageProxy.close() }
+                        try {
+                            val input = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+                            scanner.process(input)
+                                .addOnSuccessListener { codes ->
+                                    val value = codes.firstOrNull { it.format == Barcode.FORMAT_QR_CODE }
+                                        ?.rawValue?.trim()
+                                    if (!value.isNullOrEmpty() && delivered.compareAndSet(false, true) && !disposed.get()) {
+                                        onDetected(value)
+                                    }
+                                }
+                                .addOnCompleteListener { imageProxy.close() }
+                        } catch (_: Exception) {
+                            imageProxy.close()
+                        }
                     }
                 }
-                cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+
+                provider.unbindAll()
+                provider.bindToLifecycle(
+                    lifecycleOwner,
+                    CameraSelector.DEFAULT_BACK_CAMERA,
+                    preview,
+                    analysis
+                )
+                cameraProvider = provider
+                previewUseCase = preview
+                analysisUseCase = analysis
+                cameraError = null
+            } catch (_: Exception) {
+                cameraError = "Não foi possível iniciar a câmera. Verifique a permissão e tente novamente."
             }
         }
+
         cameraProviderFuture.addListener(listener, ContextCompat.getMainExecutor(context))
+
         onDispose {
-            runCatching { ProcessCameraProvider.getInstance(context).get().unbindAll() }
+            disposed.set(true)
+            analysisUseCase?.clearAnalyzer()
+            runCatching {
+                val provider = cameraProvider
+                val preview = previewUseCase
+                val analysis = analysisUseCase
+                if (provider != null && preview != null && analysis != null) {
+                    provider.unbind(preview, analysis)
+                }
+            }
             scanner.close()
-            executor.shutdown()
+            executor.shutdownNow()
         }
     }
 
@@ -272,12 +314,20 @@ private fun CameraScanner(onDetected: (String) -> Unit, onClose: () -> Unit) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Posicione o código dentro da área", color = Color.White, fontWeight = FontWeight.Medium)
-                Spacer(Modifier.height(18.dp))
-                Box(Modifier.size(250.dp).background(Color.Transparent, RoundedCornerShape(24.dp)))
+                cameraError?.let {
+                    Text(it, color = Color.White, fontWeight = FontWeight.Medium)
+                } ?: run {
+                    Text("Posicione o código dentro da área", color = Color.White, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(18.dp))
+                    Box(Modifier.size(250.dp).background(Color.Transparent, RoundedCornerShape(24.dp)))
+                }
             }
         }
-        Text("A leitura é feita no aparelho. Não abra links sem conferir o endereço.", color = Color.White, modifier = Modifier.fillMaxWidth().background(Accent).padding(16.dp), fontSize = 13.sp)
+        Text(
+            "A leitura é feita no aparelho. Não abra links sem conferir o endereço.",
+            color = Color.White,
+            modifier = Modifier.fillMaxWidth().background(Accent).padding(16.dp),
+            fontSize = 13.sp
+        )
     }
 }
-
