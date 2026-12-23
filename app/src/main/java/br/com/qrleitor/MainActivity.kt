@@ -104,7 +104,7 @@ private fun QRLeitorScreen() {
                 ) {
                     Spacer(Modifier.height(8.dp))
                     Image(
-                        painter = painterResource(id = R.drawable.app_logo),
+                        painter = painterResource(id = R.drawable.app_logo_image),
                         contentDescription = "Logo do Leitor QR",
                         modifier = Modifier.size(112.dp).align(Alignment.CenterHorizontally)
                     )
